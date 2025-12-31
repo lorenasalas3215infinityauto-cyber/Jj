@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt - De Colores Daycare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .receipt-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 8rem;
+            color: rgba(0, 0, 0, 0.03);
+            font-weight: 800;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .receipt-container {
+                box-shadow: none !important;
+                border: 1px solid #ddd;
+                margin: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Actions Bar -->
+    <div class="no-print mb-6 flex gap-4">
+        <button onclick="window.print()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
+            <i class="fas fa-print"></i> Print Receipt
+        </button>
+        <button onclick="copyReceiptID()" class="flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-6 py-2.5 rounded-lg font-medium transition-colors border border-gray-200 shadow-sm">
+            <i class="fas fa-copy"></i> Copy Receipt ID
+        </button>
+    </div>
+
+    <!-- Receipt Container -->
+    <div class="receipt-container bg-white w-full max-w-2xl p-8 md:p-12 relative overflow-hidden receipt-shadow mx-auto">
+        
+        <!-- Watermark -->
+        <div class="watermark">PAID</div>
+
+        <!-- Header -->
+        <div class="relative z-10 border-b-2 border-gray-100 pb-8 mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight text-center md:text-left">
+                        <span class="text-orange-500">De</span> <span class="text-teal-600">Colores</span> <span class="text-gray-800">Daycare</span>
+                    </h1>
+                    <p class="text-sm font-semibold text-gray-500 mt-1 uppercase tracking-wide">& Early Childhood Development</p>
+                </div>
+                <div class="text-right hidden md:block">
+                    <div class="text-gray-400">
+                        <i class="fas fa-shapes text-4xl opacity-20"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex flex-col md:flex-row justify-between text-sm text-gray-600">
+                <div>
+                    <p>1234 Early Learning Way</p>
+                    <p>Oakland, CA 94601</p>
+                    <p class="mt-1"><i class="fas fa-phone-alt text-gray-400 mr-2"></i>(555) 123-4567</p>
+                </div>
+                <div class="mt-4 md:mt-0 md:text-right">
+                    <p class="font-bold text-gray-800 text-lg">OFFICIAL RECEIPT</p>
+                    <p>Receipt #: <span id="receiptId" class="font-mono text-gray-800">R-2025-1231-089</span></p>
+                    <p>Date: <span class="font-medium text-gray-800">December 31, 2025</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Child & Guardian Info Grid -->
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <!-- Guardian Info -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 border-b border-gray-200 pb-2">Bill To (Guardian)</h3>
+                <p class="font-bold text-gray-800 text-lg">Mr. Mario Rojas-Houston</p>
+                <p class="text-sm text-gray-600 mt-1">Parent / Legal Guardian</p>
+            </div>
+
+            <!-- Child Info -->
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 border-b border-gray-200 pb-2">Student Information</h3>
+                <p class="font-bold text-gray-800">Askari Tobias Rothenberg-Rojas</p>
+                <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
+                    <div>
+                        <span class="text-gray-500 block text-xs">Date of Birth</span>
+                        <span class="font-medium">12/04/23</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500 block text-xs">Schedule</span>
+                        <span class="font-medium">Mon-Fri (8am-5pm)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details Table -->
+        <div class="relative z-10 mb-8">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Payment Breakdown</h3>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b-2 border-gray-100">
+                        <th class="py-3 text-sm font-semibold text-gray-600 uppercase tracking-wider w-1/2">Description</th>
+                        <th class="py-3 text-sm font-semibold text-gray-600 uppercase tracking-wider text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-700">
+                    <tr class="border-b border-gray-50">
+                        <td class="py-4">
+                            <p class="font-medium">Full-Time Childcare Services</p>
+                            <p class="text-sm text-gray-500">Billing Cycle: January 2026 (Pre-payment)</p>
+                        </td>
+                        <td class="py-4 text-right font-medium">$1,200.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Total Calculation -->
+        <div class="relative z-10 flex flex-col items-end border-t-2 border-gray-100 pt-6">
+            <div class="w-full md:w-2/3 space-y-3">
+                
+                <!-- Payment 1: Guardian -->
+                <div class="flex justify-between items-center text-gray-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span>Payment Received (Guardian)</span>
+                    </div>
+                    <span class="font-medium">($600.00)</span>
+                </div>
+
+                <!-- Payment 2: Agency -->
+                <div class="flex justify-between items-center text-gray-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-file-invoice-dollar text-blue-500"></i>
+                        <span>Subsidy Payment (Bananas/County)</span>
+                    </div>
+                    <span class="font-medium">($600.00)</span>
+                </div>
+
+                <div class="border-t border-gray-200 my-2"></div>
+
+                <!-- Balance -->
+                <div class="flex justify-between items-center text-xl font-bold text-gray-800">
+                    <span>Remaining Balance</span>
+                    <span>$0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="relative z-10 mt-8 bg-blue-50 p-4 rounded-lg border border-blue-100 text-sm text-blue-800">
+            <p class="font-semibold mb-1"><i class="fas fa-info-circle mr-2"></i>Note regarding Subsidy:</p>
+            <p>County records indicate "Bananas" as the funding entity for the remaining $600.00 balance. This portion has been processed and applied to the account effective 12/31/2025.</p>
+        </div>
+
+        <!-- Footer / Signature -->
+        <div class="relative z-10 mt-12 pt-8 border-t border-gray-100 grid grid-cols-2 gap-8">
+            <div>
+                <p class="text-xs text-gray-500 mb-8">Received By:</p>
+                <div class="h-8 border-b border-gray-300 w-3/4 mb-2 font-dancing text-xl text-blue-900" style="font-family: cursive;">Elena M.</div>
+                <p class="text-xs text-gray-400">Authorized Signature</p>
+            </div>
+            <div class="text-right flex flex-col justify-end">
+                <p class="text-xs text-gray-400">Thank you for trusting us with your child's care.</p>
+                <p class="text-xs text-gray-400 mt-1">De Colores Daycare & ECD</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Success Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span>Receipt ID copied to clipboard</span>
+    </div>
+
+    <script>
+        function copyReceiptID() {
+            const id = document.getElementById('receiptId').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = id;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
